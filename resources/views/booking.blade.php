@@ -346,40 +346,20 @@
             font-weight: 600;
         }
 
-        /* Map Placeholder Styles */
-        .map-placeholder {
+        /* Google Maps Styles */
+        .map-container {
             width: 100%;
             height: 250px;
-            background-color: #e0e0e0;
             border-radius: 0.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #6b7280;
-            font-weight: 500;
-            font-size: 1.1rem;
             margin-top: 1rem;
             overflow: hidden;
-            position: relative;
-            background-image: url('https://placehold.co/600x250/cccccc/333333?text=Peta+Lokasi');
-            background-size: cover;
-            background-position: center;
+            border: 1px solid #e2e8f0;
         }
 
-        .map-placeholder::after {
-            content: 'Simulasi Peta Google Maps';
-            position: absolute;
-            top: 0;
-            left: 0;
+        .map-container iframe {
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.2rem;
-            font-weight: 600;
+            border: none;
         }
 
         /* Service Selection Styles */
@@ -418,6 +398,12 @@
             display: flex;
             align-items: center;
             gap: 1rem;
+            justify-content: center;
+        }
+
+        .time-input-wrapper {
+            position: relative;
+            display: inline-block;
         }
 
         .time-input {
@@ -427,6 +413,8 @@
             font-size: 1rem;
             width: 120px;
             text-align: center;
+            background-color: white;
+            cursor: pointer;
         }
 
         .time-input[readonly] {
@@ -438,6 +426,41 @@
             font-size: 1.2rem;
             font-weight: bold;
             color: #6b7280;
+        }
+
+        /* Custom dropdown untuk jam */
+        .time-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .time-dropdown.show {
+            display: block;
+        }
+
+        .time-option {
+            padding: 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .time-option:hover {
+            background-color: #f8fafc;
+        }
+
+        .time-option:last-child {
+            border-bottom: none;
         }
 
         /* Button Styles */
@@ -492,7 +515,6 @@
                                 {{ Auth::user()->name }} <i class="fas fa-caret-down ml-2"></i>
                             </button>
                             <div id="userDropdownDesktop" class="dropdown-menu">
-                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profil Saya</a>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
                                     <button type="submit"
@@ -513,7 +535,6 @@
                                 {{ Auth::user()->name }} <i class="fas fa-caret-down ml-2 text-sm"></i>
                             </button>
                             <div id="userDropdownMobile" class="dropdown-menu">
-                                <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-blue-50">Profil Saya</a>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
                                     <button type="submit"
@@ -678,9 +699,22 @@
                                         Lengkap</label>
                                     <input type="text" id="alamat_lengkap" name="alamat_lengkap" class="input-field"
                                         placeholder="Alamat lengkap rumah (misal: Jl. Sudirman No. 12)" required>
-                                    <div class="map-placeholder"></div>
+                                    
+                                    <!-- Google Maps Iframe -->
+                                    <div class="map-container">
+                                        <iframe 
+                                            src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d16938.21773201093!2d110.22159988600852!3d-7.482523574717663!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sid!2sid!4v1764593511194!5m2!1sid!2sid" 
+                                            width="600" 
+                                            height="450" 
+                                            style="border:0;" 
+                                            allowfullscreen="" 
+                                            loading="lazy" 
+                                            referrerpolicy="no-referrer-when-downgrade">
+                                        </iframe>
+                                    </div>
+                                    
                                     <p class="text-sm text-gray-500 mt-2">
-                                        *Di aplikasi nyata, peta akan menampilkan lokasi yang Anda masukkan.
+                                        <i class="fas fa-info-circle mr-1"></i> Peta menunjukkan lokasi umum di area Magelang
                                     </p>
                                 </div>
                                 <div class="md:col-span-2">
@@ -728,17 +762,35 @@
 
                             <!-- Custom Time Input -->
                             <div class="mb-6">
-                                <h3 class="text-lg font-medium text-gray-800 mb-4">Pilih waktu layanan sesuai kebutuhan Anda</h3>
+                                <h3 class="text-lg font-medium text-gray-800 mb-4">Pilih Waktu Layanan (Durasi: 2 Jam)</h3>
                                 <div class="bg-blue-50 p-4 rounded-lg mb-4">
-                                    <p class="text-blue-800 text-sm mb-3"><i class="fas fa-info-circle mr-2"></i>Jam operasional kami adalah pukul 08.00 – 18.00 WIB.</p>
+                                    <p class="text-blue-800 text-sm mb-3">
+                                        <i class="fas fa-info-circle mr-2"></i>
+                                        Jam operasional: 08.00 – 18.00 WIB. 
+                                    </p>
+                                    
                                     <div class="time-input-container">
-                                        <input type="time" id="startTime" name="start_time" class="time-input"
-                                            value="08:00" min="08:00" max="18:00" required>
+                                        <!-- Start Time -->
+                                        <div class="time-input-wrapper">
+                                            <input type="text" id="startTime" name="start_time" class="time-input"
+                                                value="08:00" readonly placeholder="Pilih jam">
+                                            <div id="startTimeDropdown" class="time-dropdown">
+                                                <!-- Options akan diisi oleh JavaScript -->
+                                            </div>
+                                        </div>
+                                        
                                         <span class="time-separator">-</span>
-                                        <input type="time" id="endTime" name="end_time" class="time-input" value="10:00"
-                                            min="08:00" max="18:00" readonly>
+                                        
+                                        <!-- End Time -->
+                                        <div class="time-input-wrapper">
+                                            <input type="text" id="endTime" name="end_time" class="time-input" 
+                                                value="10:00" readonly placeholder="Auto">
+                                        </div>
                                     </div>
-                                    <p class="text-sm text-gray-600 mt-2">Durasi: <span id="durationDisplay">2 jam</span></p>
+                                    
+                                    <p class="text-sm text-gray-600 mt-2">
+                                        Durasi: <span id="durationDisplay" class="font-semibold">2 jam</span>
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -891,7 +943,6 @@
                             <button type="button" id="applyPromoBtn"
                                 class="bg-blue-600 text-white px-4 py-2 rounded-r-lg hover:bg-blue-700">Terapkan</button>
                         </div>
-                        <p class="text-sm text-gray-600">Punya kode promo? Masukkan di sini</p>
                     </div>
                 </div>
             </div>
@@ -903,7 +954,6 @@
         <div class="container mx-auto px-4 sm:px-6">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <div>
-                    {{-- Logo PureSpace di Footer --}}
                     <div class="text-2xl font-bold text-blue-600 flex items-center mb-4">
                         PureSpace
                     </div>
@@ -1014,7 +1064,7 @@
                 iconColor: 'text-orange-600',
                 duration: '2 jam',
                 price: 400000,
-                discount: 40000
+                discount: 0
             }
         };
 
@@ -1152,21 +1202,7 @@
                     }
                     return true;
                 case 3:
-                    if (!document.getElementById('selectedDate').value) {
-                        showModal('error', 'Peringatan!', 'Harap pilih tanggal terlebih dahulu.');
-                        return false;
-                    }
-                    const startTime = document.getElementById('startTime').value;
-                    const endTime = document.getElementById('endTime').value;
-                    if (!startTime || !endTime) {
-                        showModal('error', 'Peringatan!', 'Harap pilih waktu mulai dan selesai.');
-                        return false;
-                    }
-                    if (startTime >= endTime) {
-                        showModal('error', 'Peringatan!', 'Waktu selesai harus setelah waktu mulai.');
-                        return false;
-                    }
-                    return true;
+                    return validateStep3();
                 case 4:
                     if (!document.getElementById('selectedPaymentMethod').value) {
                         showModal('error', 'Peringatan!', 'Harap pilih metode pembayaran terlebih dahulu.');
@@ -1254,41 +1290,97 @@
             renderCalendar();
         });
 
-        // Time input functionality dengan durasi terkunci 2 jam
+        // Time input functionality dengan custom dropdown
         const startTimeInput = document.getElementById('startTime');
         const endTimeInput = document.getElementById('endTime');
+        const startTimeDropdown = document.getElementById('startTimeDropdown');
         const durationDisplay = document.getElementById('durationDisplay');
         const summaryTime = document.getElementById('summaryTime');
 
+        // Generate waktu dari 08:00 sampai 16:00 (karena durasi 2 jam, max start jam 16:00)
+        function generateTimeOptions() {
+            const options = [];
+            for (let hour = 8; hour <= 17; hour++) { 
+                const timeString = `${String(hour).padStart(2, '0')}:00`;
+                options.push(timeString);
+            }
+            return options;
+        }
+
+        // Populate dropdown dengan options
+        function populateTimeDropdown() {
+            const timeOptions = generateTimeOptions();
+            startTimeDropdown.innerHTML = '';
+            
+            timeOptions.forEach(time => {
+                const option = document.createElement('div');
+                option.className = 'time-option';
+                option.textContent = time;
+                option.dataset.time = time;
+                option.addEventListener('click', () => {
+                    startTimeInput.value = time;
+                    startTimeDropdown.classList.remove('show');
+                    calculateEndTime();
+                });
+                startTimeDropdown.appendChild(option);
+            });
+        }
+
+        // Toggle dropdown
+        startTimeInput.addEventListener('click', (e) => {
+            e.stopPropagation();
+            startTimeDropdown.classList.toggle('show');
+        });
+
+        // Close dropdown ketika klik di luar
+        document.addEventListener('click', (e) => {
+            if (!startTimeInput.contains(e.target) && !startTimeDropdown.contains(e.target)) {
+                startTimeDropdown.classList.remove('show');
+            }
+        });
+
+        // Calculate end time
         function calculateEndTime() {
             const startTime = startTimeInput.value;
             
             if (startTime) {
-                const [startHours, startMinutes] = startTime.split(':').map(Number);
+                const [startHours] = startTime.split(':').map(Number);
                 
                 // Hitung waktu selesai (start time + 2 jam)
                 let endHours = startHours + 2;
-                let endMinutes = startMinutes;
                 
-                // Validasi tidak melebihi jam 18:00
-                if (endHours > 18) {
-                    // Jika melebihi jam operasional, set ke maksimal 16:00 start time
-                    startTimeInput.value = '16:00';
-                    endTimeInput.value = '18:00';
-                } else {
-                    const endTimeString = `${String(endHours).padStart(2, '0')}:${String(endMinutes).padStart(2, '0')}`;
-                    endTimeInput.value = endTimeString;
-                }
+                // Format end time
+                const endTimeString = `${String(endHours).padStart(2, '0')}:00`;
+                endTimeInput.value = endTimeString;
                 
                 // Update display
                 durationDisplay.textContent = '2 jam';
-                summaryTime.textContent = `${startTimeInput.value} - ${endTimeInput.value}`;
+                if (summaryTime) {
+                    summaryTime.textContent = `${startTime} - ${endTimeString}`;
+                }
             }
         }
 
-        startTimeInput.addEventListener('change', calculateEndTime);
+        // Step 3 validation
+        function validateStep3() {
+            if (!document.getElementById('selectedDate').value) {
+                showModal('error', 'Peringatan!', 'Harap pilih tanggal terlebih dahulu.');
+                return false;
+            }
+            
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            
+            if (!startTime || !endTime) {
+                showModal('error', 'Peringatan!', 'Harap pilih waktu mulai.');
+                return false;
+            }
+            
+            return true;
+        }
 
-        // Initialize time calculation
+        // Initialize time dropdown
+        populateTimeDropdown();
         calculateEndTime();
 
         // Payment method selection
@@ -1399,7 +1491,7 @@
             }
         });
 
-        // Form submission
+        // Form submission - AJAX
         const bookingForm = document.getElementById('bookingForm');
         const submitButtonText = document.getElementById('submitButtonText');
         const submitButtonSpinner = document.getElementById('submitButtonSpinner');
@@ -1413,6 +1505,7 @@
                     return;
                 }
 
+                // Show loading state
                 submitButtonText.classList.add('hidden');
                 submitButtonSpinner.classList.remove('hidden');
                 submitButton.disabled = true;
@@ -1422,26 +1515,56 @@
                 paymentStatusText.classList.remove('text-red-600', 'text-green-600');
                 paymentStatusText.classList.add('text-blue-600');
 
-                setTimeout(() => {
-                    const isPaymentSuccessful = Math.random() > 0.1;
+                try {
+                    // Prepare form data
+                    const formData = new FormData(bookingForm);
+                    
+                    // Send AJAX request to server
+                    const response = await fetch('{{ route("booking.store") }}', {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        }
+                    });
 
-                    if (isPaymentSuccessful) {
-                        showModal('success', 'Booking Berhasil!', 'Pesanan Anda telah berhasil dibuat. Pembayaran sukses! Terima kasih telah menggunakan layanan PureSpace.');
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+                        // Success - show success modal
+                        showModal('success', 'Booking Berhasil!', 
+                            'Pesanan Anda telah berhasil dibuat!<br><br>' +
+                            '<strong>Kode Booking:</strong> ' + result.booking_reference + '<br><br>' +
+                            'Terima kasih telah menggunakan layanan PureSpace!'
+                        );
+                        
                         paymentStatusText.textContent = 'Sudah Dibayar';
                         paymentStatusText.classList.remove('text-blue-600', 'text-red-600');
                         paymentStatusText.classList.add('text-green-600');
+                        
                     } else {
-                        showModal('error', 'Pembayaran Gagal!', 'Terjadi kesalahan saat memproses pembayaran Anda. Silakan coba lagi. <br><br><b>(Ini adalah simulasi. Di aplikasi nyata, Anda akan melihat pesan error spesifik dari Payment Gateway.)</b>');
-                        paymentStatusText.textContent = 'Gagal';
-                        paymentStatusText.classList.remove('text-blue-600', 'text-green-600');
-                        paymentStatusText.classList.add('text-red-600');
+                        // Error from server
+                        throw new Error(result.message || 'Terjadi kesalahan saat memproses booking');
                     }
 
+                } catch (error) {
+                    console.error('Booking Error:', error);
+                    
+                    // Show error modal
+                    showModal('error', 'Booking Gagal!', error.message || 'Terjadi kesalahan saat memproses booking. Silakan coba lagi.');
+                    
+                    paymentStatusText.textContent = 'Gagal';
+                    paymentStatusText.classList.remove('text-blue-600', 'text-green-600');
+                    paymentStatusText.classList.add('text-red-600');
+                    
+                } finally {
+                    // Reset button state
                     submitButtonText.classList.remove('hidden');
                     submitButtonSpinner.classList.add('hidden');
                     submitButton.disabled = false;
                     submitButton.classList.remove('cursor-not-allowed', 'opacity-75');
-                }, 2000);
+                }
             });
         }
 

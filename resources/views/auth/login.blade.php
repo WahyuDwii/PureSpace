@@ -72,7 +72,7 @@
                     <img src="{{ asset('images/logo.jpg') }}" alt="PureSpace Logo" class="w-20 h-20 mx-auto object-contain">
                 </div>
                 <h2 class="text-3xl font-bold text-pureblue">Masuk ke PureSpace</h2>
-                <p class="text-gray-600 mt-2">Silakan masuk untuk mengakses dashboard Anda</p>
+                <p class="text-gray-600 mt-2">Silakan login untuk melanjutkan atau membuat pemesanan Anda.</p>
             </div>
 
             <!-- Form -->

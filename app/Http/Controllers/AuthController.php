@@ -2,122 +2,102 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
+use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
     /**
-     * Menampilkan formulir login.
-     *
-     * @return \Illuminate\View\View
+     * Show registration form
      */
-    public function loginForm()
-    {
-        return view('auth.login');
-    }
-
-    /**
-     * Menangani proses login.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function login(Request $request)
-    {
-        // Validasi input dari formulir login
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-        ]);
-
-        // Coba untuk mengotentikasi pengguna
-        if (Auth::attempt($credentials)) {
-            // Regenerasi ID sesi untuk mencegah fiksasi sesi
-            $request->session()->regenerate();
-
-            // Redirect pengguna ke halaman yang dituju setelah login berhasil
-            // Jika pengguna adalah 'pengelola', arahkan ke admin.bookings
-            // Jika 'pribadi', arahkan ke home (landing page)
-            if (Auth::user()->role === 'pengelola') {
-                return redirect()->intended(route('admin.bookings'))->with('success', 'Login berhasil sebagai Pengelola!');
-            }
-            return redirect()->intended(route('home'))->with('success', 'Login berhasil!');
-        }
-
-        // Jika otentikasi gagal, kembalikan pengguna ke formulir login
-        // dengan pesan error
-        return back()->withErrors([
-            'email' => 'Kredensial yang diberikan tidak cocok dengan catatan kami.',
-        ])->onlyInput('email');
-    }
-
-    /**
-     * Menampilkan formulir registrasi.
-     *
-     * @return \Illuminate\View\View
-     */
-    public function registerForm()
+    public function showRegister()
     {
         return view('auth.register');
     }
 
     /**
-     * Menangani proses registrasi pengguna baru.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
+     * Handle registration
      */
     public function register(Request $request)
     {
-        // Validasi input dari formulir registrasi
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            // Peran tidak lagi diminta dari pengguna, akan ditetapkan secara default
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // Buat pengguna baru dengan peran default 'pribadi'
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'pribadi', // Otomatis ditetapkan sebagai 'pribadi'
-        ]);
-
-        // Setelah registrasi, coba login pengguna secara otomatis
-        $credentials = $request->only('email', 'password');
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect()->intended(route('home'))->with('success', 'Registrasi berhasil dan Anda telah login!');
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
         }
 
-        // Jika ada masalah setelah registrasi (jarang terjadi), redirect ke login
-        return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan login.');
+        try {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+            ]);
+
+            Auth::login($user);
+
+            // Redirect ke main page setelah register
+            return redirect('/main')->with('success', 'Registration successful!');
+            
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->with('error', 'Registration failed: ' . $e->getMessage())
+                ->withInput();
+        }
     }
 
     /**
-     * Menangani proses logout.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
+     * Show login form
+     */
+    public function showLogin()
+    {
+        return view('auth.login');
+    }
+
+    /**
+     * Handle login
+     */
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        if (Auth::attempt($credentials, $request->remember)) {
+            $request->session()->regenerate();
+            
+            // Redirect ke main page setelah login
+            return redirect()->intended('/main');
+        }
+
+        return back()->withErrors([
+            'email' => 'The provided credentials do not match our records.',
+        ])->onlyInput('email');
+    }
+
+    /**
+     * Handle logout
      */
     public function logout(Request $request)
-    {
-        // Logout pengguna
-        Auth::logout();
-
-        // Invalidasi sesi pengguna
-        $request->session()->invalidate();
-
-        // Regenerasi token CSRF untuk sesi baru
-        $request->session()->regenerateToken();
-
-        // Redirect pengguna ke halaman login setelah logout
-        return redirect()->route('login')->with('success', 'Anda telah berhasil logout.');
-    }
+{
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    
+    // Tambahkan with('success') untuk menampilkan pesan logout berhasil
+    return redirect('/login')
+        ->with('success', 'Anda telah berhasil logout!')
+        ->header('Cache-Control', 'no-cache, no-store, must-revalidate')
+        ->header('Pragma', 'no-cache')
+        ->header('Expires', '0');
 }
-
+}

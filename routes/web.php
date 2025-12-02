@@ -9,14 +9,16 @@ Route::get('/main', function () {
     return view('landing');
 })->name('home');
 
+Route::get('/', function () {
+    return redirect('/main');
+});
+
 // --- Rute Otentikasi (Login, Logout, Register, Lupa Password) ---
-Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Rute untuk menampilkan formulir registrasi
-Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
-// Rute untuk memproses data registrasi
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
 
 Route::get('/forgot-password', function () {
@@ -24,16 +26,8 @@ Route::get('/forgot-password', function () {
 })->name('password.request');
 
 // --- Rute-rute terkait Booking ---
-// Rute ini bisa diakses oleh siapa saja yang login (auth)
 Route::middleware(['auth'])->group(function () {
     Route::get('/booking/create', [BookingController::class, 'create'])->name('booking.create');
     Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
+    Route::get('/booking/success/{id}', [BookingController::class, 'success'])->name('booking.success');
 });
-
-
-// --- Rute-rute terkait Admin ---
-// Rute ini hanya bisa diakses oleh pengguna dengan peran 'pengelola'
-Route::middleware(['auth', 'role:pengelola'])->group(function () {
-    Route::get('/admin/bookings', [BookingController::class, 'index'])->name('admin.bookings');
-});
-
